@@ -1,0 +1,24 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Arquivos compilados de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Arquivos do gRPC gerados automaticamente
+miner_pb2.py
+miner_pb2_grpc.py
+
+# Configurações locais
+.env
+*.log
+
+# VS Code
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db

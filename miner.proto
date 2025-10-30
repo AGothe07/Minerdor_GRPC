@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package minerador;
+
+// ---- Mensagens ----
+message Empty {}
+
+message TransactionID {
+  int32 id = 1;
+}
+
+message Challenge {
+  int32 transactionID = 1;
+  int32 challengeValue = 2;
+}
+
+message Status {
+  int32 code = 1;
+}
+
+message SubmitRequest {
+  int32 transactionID = 1;
+  int32 clientID = 2;
+  string solution = 3;
+}
+
+message SubmitResponse {
+  int32 result = 1; // 1=valida, 0=invalida, 2=ja resolvido, -1=ID invalida
+}
+
+message Winner {
+  int32 clientID = 1;
+}
+
+message SolutionData {
+  int32 transactionID = 1;
+  int32 status = 2;
+  string solution = 3;
+  int32 challenge = 4;
+}
+
+// ---- Serviço (funções RPC) ----
+service Minerador {
+  rpc GetTransactionID(Empty) returns (TransactionID);
+  rpc GetChallenge(TransactionID) returns (Challenge);
+  rpc GetTransactionStatus(TransactionID) returns (Status);
+  rpc SubmitChallenge(SubmitRequest) returns (SubmitResponse);
+  rpc GetWinner(TransactionID) returns (Winner);
+  rpc GetSolution(TransactionID) returns (SolutionData);
+}
