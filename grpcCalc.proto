@@ -1,0 +1,49 @@
+syntax = "proto3";
+package grpccalc;
+
+service Miner {
+  rpc getTransactionID(Empty) returns (Int32);
+  rpc getChallenge(ChallengeRequest) returns (ChallengeResponse);
+  rpc getTransactionStatus(ChallengeRequest) returns (StatusResponse);
+  rpc submitChallenge(SubmitRequest) returns (SubmitResponse);
+  rpc getWinner(ChallengeRequest) returns (WinnerResponse);
+  rpc getSolution(ChallengeRequest) returns (SolutionStruct);
+}
+
+message Empty {}
+
+message Int32 {
+  int32 value = 1;
+}
+
+message ChallengeRequest {
+  int32 transactionID = 1;
+}
+
+message ChallengeResponse {
+  int32 challenge = 1; // -1 se inválido
+}
+
+message StatusResponse {
+  int32 status = 1; // 0 = resolvido, 1 = pendente, -1 = inválido
+}
+
+message SubmitRequest {
+  int32 transactionID = 1;
+  int32 clientID = 2;
+  string solution = 3;
+}
+
+message SubmitResponse {
+  int32 result = 1; // 1 válido, 0 inválido, 2 já resolvido, -1 inválido
+}
+
+message WinnerResponse {
+  int32 clientID = 1; // 0 se sem vencedor, -1 se inválido
+}
+
+message SolutionStruct {
+  int32 status = 1; // 0 resolvido, 1 pendente, -1 inválido
+  string solution = 2;
+  int32 challenge = 3;
+}
