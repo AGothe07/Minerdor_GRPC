@@ -77,15 +77,22 @@ def mine_procedure(stub, clientid, threads_count=4, timeout=None):
 
     # 5. submeter solução
     resp = stub.submitChallenge(grpcCalc_pb2.SubmitRequest(transactionID=txid, clientID=clientid, solution=sol))
-    # 6. imprimir resposta
+
+    # ✅ Correção 1: Mostrar resultado bruto retornado pelo servidor
+    print(f"[CLIENT] Resposta do servidor: result={resp.result}")
+
+    # 6. imprimir resposta amigável
     if resp.result == 1:
-        print("[CLIENT] Solução válida! você é o vencedor dessa transação.")
+        print("[CLIENT] Solução válida! Você é o vencedor dessa transação.")
     elif resp.result == 0:
         print("[CLIENT] Solução inválida.")
     elif resp.result == 2:
         print("[CLIENT] Desafio já foi solucionado por outro.")
     elif resp.result == -1:
         print("[CLIENT] transactionID inválida.")
+
+    # ✅ Correção 2: garantir retorno ao menu
+    print("\n[CLIENT] Mineração finalizada. Voltando ao menu...\n")
 
 def repl(stub, clientid):
     while True:

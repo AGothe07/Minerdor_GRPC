@@ -71,23 +71,35 @@ class MinerServicer(grpcCalc_pb2_grpc.MinerServicer):
         txid = request.transactionID
         clientid = request.clientID
         sol = request.solution
+
+        should_create_new = False
+
         with self.lock:
             if txid not in self.table:
                 return grpcCalc_pb2.SubmitResponse(result=-1)
             if self.table[txid]["Winner"] != -1:
                 return grpcCalc_pb2.SubmitResponse(result=2)  # já resolvido
+
             challenge = self.table[txid]["Challenge"]
             leading = sha1_leading_zero_bits(sol)
+
             if leading >= challenge:
                 # solução válida
                 self.table[txid]["Solution"] = sol
                 self.table[txid]["Winner"] = clientid
                 print(f"[SERVER] Transaction {txid} solved by client {clientid} (sol='{sol}')")
-                # cria nova transação automaticamente após solução
-                self._new_transaction()
-                return grpcCalc_pb2.SubmitResponse(result=1)
+                should_create_new = True
+                result = 1
             else:
-                return grpcCalc_pb2.SubmitResponse(result=0)
+                result = 0
+
+        # ✅ Fora do lock — evita travar
+        if should_create_new:
+            self._new_transaction()
+
+        return grpcCalc_pb2.SubmitResponse(result=result)
+
+
 
     def getWinner(self, request, context):
         txid = request.transactionID
